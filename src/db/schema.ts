@@ -2,8 +2,17 @@ import * as SQLite from 'expo-sqlite';
 
 export type AppDatabase = SQLite.SQLiteDatabase;
 
-export async function openDatabase(): Promise<AppDatabase> {
-  return SQLite.openDatabaseAsync('babytrack.db');
+// The data hooks open the database concurrently on mount. On a fresh install, parallel opens race
+// in expo-sqlite's directory creation (check-then-mkdirs) and one fails with ERR_OPEN_DATABASE,
+// so all callers share one open.
+let database: Promise<AppDatabase> | null = null;
+
+export function openDatabase(): Promise<AppDatabase> {
+  database ??= SQLite.openDatabaseAsync('babytrack.db').catch((e) => {
+    database = null;
+    throw e;
+  });
+  return database;
 }
 
 // Both data hooks call runMigrations on mount; share one run so the one-time steps never interleave.
