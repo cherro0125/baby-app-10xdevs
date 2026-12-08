@@ -452,31 +452,31 @@ Add sleep, contraction and offline scenarios, and make the run part of the plann
 
 #### Automated
 
-- [x] 2.1 Jest passes, including the drift guard: `npm test`
-- [x] 2.2 Type checking passes: `npx tsc --noEmit`
-- [x] 2.3 Lint passes with no new warnings: `npm run lint`
-- [x] 2.4 Every registry value is used in src/
+- [x] 2.1 Jest passes, including the drift guard: `npm test` — 05ce98a
+- [x] 2.2 Type checking passes: `npx tsc --noEmit` — 05ce98a
+- [x] 2.3 Lint passes with no new warnings: `npm run lint` — 05ce98a
+- [x] 2.4 Every registry value is used in src/ — 05ce98a
 
 #### Manual
 
-- [x] 2.5 App looks and behaves as before on both devices
-- [x] 2.6 Maestro hierarchy shows the new ids on both platforms
+- [x] 2.5 App looks and behaves as before on both devices — 05ce98a
+- [x] 2.6 Maestro hierarchy shows the new ids on both platforms — 05ce98a
 
 ### Phase 3: Runner and the feeding scenario
 
 #### Automated
 
-- [ ] 3.1 Jest passes, including the runner unit tests and the drift guard: `npm test`
-- [ ] 3.2 Type checking passes: `npx tsc --noEmit`
-- [ ] 3.3 Lint passes with no new warnings: `npm run lint`
-- [ ] 3.4 The feeding scenario passes end to end: `npm run e2e:sync -- --only feeding`
-- [ ] 3.5 The guard refuses a non-local URL before touching any device
+- [x] 3.1 Jest passes, including the runner unit tests and the drift guard: `npm test`
+- [x] 3.2 Type checking passes: `npx tsc --noEmit`
+- [x] 3.3 Lint passes with no new warnings: `npm run lint`
+- [x] 3.4 The feeding scenario passes end to end: `npm run e2e:sync -- --only feeding`
+- [x] 3.5 The guard refuses a non-local URL before touching any device
 
 #### Manual
 
-- [ ] 3.6 Screenshots show the feeding on both devices at each check, as E2E A / E2E B
-- [ ] 3.7 Stopping the backend mid-run fails at the next check with screenshots and a clear summary
-- [ ] 3.8 Starting with both devices shut down works
+- [x] 3.6 Screenshots show the feeding on both devices at each check, as E2E A / E2E B
+- [x] 3.7 Stopping the backend mid-run fails at the next check with screenshots and a clear summary
+- [x] 3.8 Starting with both devices shut down works
 
 ### Phase 4: All scenarios and workflow
 

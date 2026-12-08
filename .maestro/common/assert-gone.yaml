@@ -1,0 +1,9 @@
+# Opens ROUTE and waits until the exact text NOTE is gone (delete synced from the partner device).
+# Params: ROUTE, NOTE, TIMEOUT_MS
+appId: com.dominik.babytrack
+---
+- openLink: ${ROUTE}
+- runFlow: dismiss-dialogs.yaml
+- extendedWaitUntil:
+    notVisible: "(.*, )?${NOTE}"
+    timeout: ${TIMEOUT_MS}

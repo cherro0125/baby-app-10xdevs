@@ -1,0 +1,24 @@
+# Changes the note of the feeding showing NOTE to NEW_NOTE through the edit sheet.
+# Params: NOTE, NEW_NOTE
+appId: com.dominik.babytrack
+---
+- openLink: babytrack://feeding-log
+- runFlow: ../common/dismiss-dialogs.yaml
+- extendedWaitUntil:
+    visible: "(.*, )?${NOTE}"
+    timeout: 20000
+- tapOn: "(.*, )?${NOTE}"
+- tapOn:
+    id: feeding-note-input
+# Run notes are under 40 characters; Android erases one key press at a time
+- eraseText: 40
+- inputText: ${NEW_NOTE}
+- runFlow:
+    file: ../common/hide-keyboard.yaml
+    env:
+      SAVE_ID: feeding-save
+- tapOn:
+    id: feeding-save
+- extendedWaitUntil:
+    visible: "(.*, )?${NEW_NOTE}"
+    timeout: 10000

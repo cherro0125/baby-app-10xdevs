@@ -1,0 +1,26 @@
+# Logs a feeding with note NOTE via the timer and the completion sheet.
+# Params: NOTE
+appId: com.dominik.babytrack
+---
+- openLink: babytrack://feeding-log
+- runFlow: ../common/dismiss-dialogs.yaml
+- extendedWaitUntil:
+    visible:
+      id: feeding-start
+    timeout: 20000
+- tapOn:
+    id: feeding-start
+- tapOn:
+    id: feeding-stop
+- tapOn:
+    id: feeding-note-input
+- inputText: ${NOTE}
+- runFlow:
+    file: ../common/hide-keyboard.yaml
+    env:
+      SAVE_ID: feeding-save
+- tapOn:
+    id: feeding-save
+- extendedWaitUntil:
+    visible: "(.*, )?${NOTE}"
+    timeout: 10000

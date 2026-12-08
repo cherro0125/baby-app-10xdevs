@@ -33,6 +33,9 @@ yarn-error.*
 # local env files
 .env*.local
 
+# E2E run screenshots and logs
+e2e-artifacts/
+
 # typescript
 *.tsbuildinfo
 
