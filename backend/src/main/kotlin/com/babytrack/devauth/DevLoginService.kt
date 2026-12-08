@@ -23,11 +23,16 @@ private val TEST_ACCOUNTS = mapOf(
 data class DevLoginResult(val token: String, val user: User)
 
 /**
- * Password-less login for the two fixed E2E test accounts. Exists only in the dev profile; it never
- * touches any user other than the two test accounts.
+ * Password-less login for the two fixed E2E test accounts. Exists only in the dev profile. It creates
+ * or modifies only the two test users, and removes any partner link between a test account and another
+ * user (which unlinks that other user too).
+ *
+ * Logins must be sequential (the E2E runner logs in A, then B): users and the link are found, then
+ * saved, so two concurrent first logins can collide on the unique constraints and one gets a 500.
  */
 @Service
-@Profile("dev")
+// Never with prod, even if both profiles are active (dev,prod would otherwise run on Cloud SQL)
+@Profile("dev & !prod")
 class DevLoginService(
     private val userRepository: UserRepository,
     private val partnerLinkRepository: PartnerLinkRepository,

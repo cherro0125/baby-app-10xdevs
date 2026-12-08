@@ -1,5 +1,5 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -17,23 +17,29 @@ function parseAccount(value: string | undefined): 'A' | 'B' | null {
  */
 export default function DevLoginScreen() {
   const { t } = useTranslation();
-  const { devSignIn } = useSession();
+  const { session, devSignIn } = useSession();
   const params = useLocalSearchParams<{ account?: string; reset?: string }>();
   const account = parseAccount(params.account);
   const reset = params.reset === 'true';
   // One sign-in per visit, even if the effect runs twice
   const startedRef = useRef(false);
+  const [status, setStatus] = useState<'pending' | 'done' | 'failed'>('pending');
 
   useEffect(() => {
     if (!__DEV__ || !account || startedRef.current) return;
     startedRef.current = true;
     devSignIn(account, reset)
-      .then(() => router.replace('/'))
+      .then(() => setStatus('done'))
       .catch((e) => {
         console.error('[DevLogin] sign-in failed', e);
-        router.replace('/');
+        setStatus('failed');
       });
   }, [account, reset, devSignIn]);
+
+  // Navigate only once the new session has rendered, so the (app) guard already lets it through
+  useEffect(() => {
+    if (status === 'failed' || (status === 'done' && session)) router.replace('/');
+  }, [status, session]);
 
   if (!__DEV__ || !account) return <Redirect href="/" />;
 

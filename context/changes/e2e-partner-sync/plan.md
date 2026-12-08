@@ -81,7 +81,7 @@ The test login comes first (Phase 1), because everything else assumes both devic
 - **Dev-login security.**
   - `DevAuthController` and `DevLoginService` carry `@Profile("dev")`, so the bean doesn't exist in any other profile and the URL falls through to 404.
   - A backend test without the `dev` profile asserts that 404.
-  - The endpoint only ever creates or modifies the two fixed test users (`googleSub` `e2e-test-a` / `e2e-test-b`), and `reset` deletes data only for those two ids.
+  - The endpoint creates or modifies only the two fixed test users (`googleSub` `e2e-test-a` / `e2e-test-b`), and removes any partner link between a test account and another user. `reset` deletes data only for those two ids.
   - In the app, `devSignIn` throws unless `__DEV__`, and the `dev-login` screen redirects to `/` when `!__DEV__`.
 - **Orchestration contract.** Maestro runs one flow on one device per invocation. The runner calls it per step: `maestro --device <id> test <flow> -e NOTE=… -e METRO_URL=… …`. Each step either acts (add / edit / delete) or asserts (`extendedWaitUntil` visible / notVisible on the run's note, timeout 20 s, offline 30 s). Steps run strictly in order: the assertion on device B starts only after the action on device A has returned.
 - **Run id and notes.** Every run generates an id (e.g. `e2e-20261208-1530`). Each scenario's note is `<runId>-<entity>`, and an edit appends `-edited`. Assertions match the exact note text, so a stale entry from another run can never satisfy a check.
@@ -437,16 +437,16 @@ Add sleep, contraction and offline scenarios, and make the run part of the plann
 
 #### Automated
 
-- [x] 1.1 Backend tests pass, including the dev-login tests: `cd backend && ./gradlew test`
-- [x] 1.2 Jest passes, including the hardcoded-string guard: `npm test`
-- [x] 1.3 Type checking passes: `npx tsc --noEmit`
-- [x] 1.4 Lint passes with no new warnings: `npm run lint`
+- [x] 1.1 Backend tests pass, including the dev-login tests: `cd backend && ./gradlew test` — 860a919
+- [x] 1.2 Jest passes, including the hardcoded-string guard: `npm test` — 860a919
+- [x] 1.3 Type checking passes: `npx tsc --noEmit` — 860a919
+- [x] 1.4 Lint passes with no new warnings: `npm run lint` — 860a919
 
 #### Manual
 
-- [x] 1.5 curl dev-login returns a token for E2E A in dev; a non-dev backend returns 404
-- [x] 1.6 dev-login links sign the simulator into A and the emulator into B; an entry syncs between them
-- [x] 1.7 Google sign-out and sign-in still work on one device
+- [x] 1.5 curl dev-login returns a token for E2E A in dev; a non-dev backend returns 404 — 860a919
+- [x] 1.6 dev-login links sign the simulator into A and the emulator into B; an entry syncs between them — 860a919
+- [x] 1.7 Google sign-out and sign-in still work on one device — 860a919
 
 ### Phase 2: Stable UI identifiers
 

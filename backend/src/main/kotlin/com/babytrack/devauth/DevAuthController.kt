@@ -22,7 +22,8 @@ data class DevLoginRequest(
  */
 @RestController
 @RequestMapping("/api/auth")
-@Profile("dev")
+// Never with prod, even if both profiles are active (dev,prod would otherwise run on Cloud SQL)
+@Profile("dev & !prod")
 class DevAuthController(private val devLoginService: DevLoginService) {
 
     @PostMapping("/dev-login")

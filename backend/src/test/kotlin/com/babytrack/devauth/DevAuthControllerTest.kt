@@ -1,8 +1,11 @@
 package com.babytrack.devauth
 
+import com.babytrack.contraction.ContractionRepository
 import com.babytrack.feeding.FeedingRepository
 import com.babytrack.feeding.MilkType
 import com.babytrack.partner.PartnerService
+import com.babytrack.sleep.SleepRepository
+import com.babytrack.sleep.SleepType
 import com.babytrack.user.User
 import com.babytrack.user.UserRepository
 import com.fasterxml.jackson.databind.ObjectMapper
@@ -62,6 +65,12 @@ class DevAuthControllerTest {
     private lateinit var feedingRepository: FeedingRepository
 
     @Autowired
+    private lateinit var sleepRepository: SleepRepository
+
+    @Autowired
+    private lateinit var contractionRepository: ContractionRepository
+
+    @Autowired
     private lateinit var partnerService: PartnerService
 
     @Autowired
@@ -78,15 +87,27 @@ class DevAuthControllerTest {
         return json["token"].asText() to UUID.fromString(json["user"]["id"].asText())
     }
 
-    private fun addFeeding(userId: UUID) {
+    /** One feeding, sleep and contraction for the user. */
+    private fun addEntries(userId: UUID) {
         val startedAt = Instant.parse("2026-12-08T10:00:00Z")
-        // The native insert needs a transaction, as in FeedingService
+        val endedAt = startedAt.plusSeconds(600)
+        // The native inserts need a transaction, as in the services
         TransactionTemplate(transactionManager).executeWithoutResult {
             feedingRepository.insertIfAbsent(
-                UUID.randomUUID(), userId, MilkType.BREAST.name, startedAt, startedAt.plusSeconds(600), 10, null, null, startedAt,
+                UUID.randomUUID(), userId, MilkType.BREAST.name, startedAt, endedAt, 10, null, null, startedAt,
             )
+            sleepRepository.insertIfAbsent(
+                UUID.randomUUID(), userId, SleepType.NAP.name, startedAt, endedAt, 10, null, startedAt,
+            )
+            contractionRepository.insertIfAbsent(UUID.randomUUID(), userId, startedAt, endedAt, 600, null, null, startedAt)
         }
     }
+
+    private fun entryCounts(userId: UUID): List<Int> = listOf(
+        feedingRepository.findTop200ByUserIdOrderByStartedAtDesc(userId).size,
+        sleepRepository.findTop200ByUserIdOrderByStartedAtDesc(userId).size,
+        contractionRepository.findTop200ByUserIdOrderByStartedAtDesc(userId).size,
+    )
 
     @Test
     fun `login returns a working token for the test account`() {
@@ -116,14 +137,15 @@ class DevAuthControllerTest {
         val (_, a) = login("A")
         val (_, b) = login("B")
         val real = userRepository.save(User(googleSub = "real-${UUID.randomUUID()}", email = "real@example.com"))
-        addFeeding(a)
-        addFeeding(b)
-        addFeeding(real.id)
+        addEntries(a)
+        addEntries(b)
+        addEntries(real.id)
 
         login("A", reset = true)
 
-        assertEquals(0, feedingRepository.findTop200ByUserIdOrUserIdOrderByStartedAtDesc(a, b).size)
-        assertEquals(1, feedingRepository.findTop200ByUserIdOrderByStartedAtDesc(real.id).size)
+        assertEquals(listOf(0, 0, 0), entryCounts(a))
+        assertEquals(listOf(0, 0, 0), entryCounts(b))
+        assertEquals(listOf(1, 1, 1), entryCounts(real.id))
     }
 
     @Test
