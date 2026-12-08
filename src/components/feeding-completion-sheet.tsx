@@ -6,6 +6,7 @@ import { FeedingDetailsFields } from '@/components/feeding-details-fields';
 import { parseAmountMl } from '@/components/entry-edit';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { TEST_IDS } from '@/constants/test-ids';
 import { Spacing } from '@/constants/theme';
 import type { MilkType } from '@/db/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -78,7 +79,8 @@ export function FeedingCompletionSheet({ visible, onSave, onCancel }: FeedingCom
             </Pressable>
             <Pressable
               style={[styles.actionButton, { backgroundColor: theme.text }]}
-              onPress={handleSave}>
+              onPress={handleSave}
+              testID={TEST_IDS.feedingSave}>
               <ThemedText type="smallBold" style={{ color: theme.background }}>
                 {t('common.save')}
               </ThemedText>

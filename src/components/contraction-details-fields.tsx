@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/themed-text';
+import { TEST_IDS, contractionStrengthId } from '@/constants/test-ids';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -34,6 +35,7 @@ export function ContractionDetailsFields({
           {STRENGTH_LEVELS.map((n) => (
             <Pressable
               key={n}
+              testID={contractionStrengthId(n)}
               onPress={() => onStrengthChange(n === strength ? null : n)}
               style={[
                 styles.pip,
@@ -50,6 +52,7 @@ export function ContractionDetailsFields({
       </View>
 
       <TextInput
+        testID={TEST_IDS.contractionNoteInput}
         style={[styles.noteInput, { color: theme.text, backgroundColor: theme.backgroundElement }]}
         placeholder={t('common.addNote')}
         placeholderTextColor={theme.textSecondary}

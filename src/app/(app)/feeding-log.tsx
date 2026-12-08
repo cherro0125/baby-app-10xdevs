@@ -13,6 +13,7 @@ import { FeedingTimer } from '@/components/feeding-timer';
 import { IncompleteFeedingModal } from '@/components/incomplete-feeding-modal';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { TEST_IDS } from '@/constants/test-ids';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import type { LocalFeeding, MilkType } from '@/db/types';
 import { useFeedings } from '@/hooks/use-feedings';
@@ -89,7 +90,7 @@ export default function FeedingLogScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView testID={TEST_IDS.screenFeeding} style={styles.safeArea}>
       <IncompleteFeedingModal
         visible={showRecoveryModal}
         onContinue={() => setModalDismissed(true)}

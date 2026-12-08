@@ -452,15 +452,15 @@ Add sleep, contraction and offline scenarios, and make the run part of the plann
 
 #### Automated
 
-- [ ] 2.1 Jest passes, including the drift guard: `npm test`
-- [ ] 2.2 Type checking passes: `npx tsc --noEmit`
-- [ ] 2.3 Lint passes with no new warnings: `npm run lint`
-- [ ] 2.4 Every registry value is used in src/
+- [x] 2.1 Jest passes, including the drift guard: `npm test`
+- [x] 2.2 Type checking passes: `npx tsc --noEmit`
+- [x] 2.3 Lint passes with no new warnings: `npm run lint`
+- [x] 2.4 Every registry value is used in src/
 
 #### Manual
 
-- [ ] 2.5 App looks and behaves as before on both devices
-- [ ] 2.6 Maestro hierarchy shows the new ids on both platforms
+- [x] 2.5 App looks and behaves as before on both devices
+- [x] 2.6 Maestro hierarchy shows the new ids on both platforms
 
 ### Phase 3: Runner and the feeding scenario
 

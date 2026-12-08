@@ -13,6 +13,7 @@ import { SleepList } from '@/components/sleep-list';
 import { SleepTimer } from '@/components/sleep-timer';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { TEST_IDS } from '@/constants/test-ids';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import type { LocalSleep, SleepType } from '@/db/types';
 import { usePartner } from '@/hooks/use-partner';
@@ -86,7 +87,7 @@ export default function SleepLogScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView testID={TEST_IDS.screenSleep} style={styles.safeArea}>
       <IncompleteSleepModal
         visible={showRecoveryModal}
         onContinue={() => setModalDismissed(true)}

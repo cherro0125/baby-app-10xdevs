@@ -7,6 +7,7 @@ import type { TFunction } from 'i18next';
 import { SLEEP_TYPE_KEYS } from '@/components/sleep-types';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { TEST_IDS } from '@/constants/test-ids';
 import { Spacing } from '@/constants/theme';
 import type { LocalSleep, SleepType } from '@/db/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -50,6 +51,7 @@ export function SleepRow({ sleep, onDelete, onEdit, currentUserId, partnerLabel 
     return (
       <ThemedView type="backgroundElement" style={styles.row}>
         <Pressable
+          testID={TEST_IDS.sleepDeleteConfirm}
           style={styles.confirmAction}
           disabled={deleting}
           onPress={() => {
@@ -78,6 +80,7 @@ export function SleepRow({ sleep, onDelete, onEdit, currentUserId, partnerLabel 
       ref={swipeableRef}
       renderRightActions={() => (
         <Pressable
+          testID={TEST_IDS.sleepDelete}
           onPress={handleDeletePress}
           style={[styles.deleteAction, { backgroundColor: theme.danger }]}>
           <ThemedText type="smallBold" style={{ color: theme.dangerText }}>
@@ -86,7 +89,7 @@ export function SleepRow({ sleep, onDelete, onEdit, currentUserId, partnerLabel 
         </Pressable>
       )}>
       <ThemedView type="backgroundElement" style={styles.row}>
-        <Pressable style={styles.rowMain} onPress={() => onEdit(sleep)}>
+        <Pressable testID={TEST_IDS.sleepRow} style={styles.rowMain} onPress={() => onEdit(sleep)}>
           <ThemedText type="smallBold">
             {formatClockTime(new Date(sleep.startedAt), i18n.language)}
           </ThemedText>

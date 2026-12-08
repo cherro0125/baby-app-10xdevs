@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { TEST_IDS } from '@/constants/test-ids';
 import { Spacing } from '@/constants/theme';
 import type { LocalSleep } from '@/db/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -42,7 +43,7 @@ export function SleepTimer({ active, onStart, onStop }: SleepTimerProps) {
   if (!active) {
     return (
       <ThemedView style={styles.container}>
-        <Pressable onPress={onStart} style={[styles.startButton, { backgroundColor: theme.text }]}>
+        <Pressable testID={TEST_IDS.sleepStart} onPress={onStart} style={[styles.startButton, { backgroundColor: theme.text }]}>
           <ThemedText type="smallBold" style={{ color: theme.background }}>
             {t('sleep.startButton')}
           </ThemedText>
@@ -54,7 +55,7 @@ export function SleepTimer({ active, onStart, onStop }: SleepTimerProps) {
   return (
     <ThemedView style={styles.container}>
       <ThemedText style={styles.elapsed}>{formatElapsed(elapsed)}</ThemedText>
-      <Pressable onPress={() => onStop(new Date())} style={[styles.stopButton, { backgroundColor: theme.danger }]}>
+      <Pressable testID={TEST_IDS.sleepStop} onPress={() => onStop(new Date())} style={[styles.stopButton, { backgroundColor: theme.danger }]}>
         <ThemedText type="smallBold" style={{ color: theme.dangerText }}>
           {t('common.stop')}
         </ThemedText>

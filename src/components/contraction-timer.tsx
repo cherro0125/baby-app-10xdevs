@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ContractionDetailsFields } from '@/components/contraction-details-fields';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { TEST_IDS } from '@/constants/test-ids';
 import { Spacing } from '@/constants/theme';
 import type { LocalContraction } from '@/db/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -48,7 +49,7 @@ export function ContractionTimer({ active, onStart, onStop }: ContractionTimerPr
   if (!active) {
     return (
       <ThemedView style={styles.container}>
-        <Pressable onPress={onStart} style={[styles.startButton, { backgroundColor: theme.text }]}>
+        <Pressable testID={TEST_IDS.contractionStart} onPress={onStart} style={[styles.startButton, { backgroundColor: theme.text }]}>
           <ThemedText type="smallBold" style={{ color: theme.background }}>
             {t('contractions.startButton')}
           </ThemedText>
@@ -68,7 +69,7 @@ export function ContractionTimer({ active, onStart, onStop }: ContractionTimerPr
         onNoteChange={setNote}
       />
 
-      <Pressable onPress={handleStop} style={[styles.stopButton, { backgroundColor: theme.danger }]}>
+      <Pressable testID={TEST_IDS.contractionStop} onPress={handleStop} style={[styles.stopButton, { backgroundColor: theme.danger }]}>
         <ThemedText type="smallBold" style={{ color: theme.dangerText }}>
           {t('common.stop')}
         </ThemedText>

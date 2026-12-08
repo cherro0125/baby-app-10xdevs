@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { SLEEP_TYPES } from '@/components/sleep-types';
 import { ThemedText } from '@/components/themed-text';
+import { TEST_IDS, sleepTypeId } from '@/constants/test-ids';
 import { Spacing } from '@/constants/theme';
 import type { SleepType } from '@/db/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -30,6 +31,7 @@ export function SleepDetailsFields({
         {SLEEP_TYPES.map((st) => (
           <Pressable
             key={st.value}
+            testID={sleepTypeId(st.value)}
             onPress={() => onSleepTypeChange(st.value)}
             style={[
               styles.segment,
@@ -51,6 +53,7 @@ export function SleepDetailsFields({
 
       <TextInput
         style={[styles.input, styles.noteInput, { color: theme.text, backgroundColor: theme.backgroundElement }]}
+        testID={TEST_IDS.sleepNoteInput}
         placeholder={t('common.addNote')}
         placeholderTextColor={theme.textSecondary}
         value={note}
