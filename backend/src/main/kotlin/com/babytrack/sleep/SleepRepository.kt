@@ -10,6 +10,9 @@ interface SleepRepository : JpaRepository<Sleep, UUID> {
     fun findTop200ByUserIdOrderByStartedAtDesc(userId: UUID): List<Sleep>
     fun findTop200ByUserIdOrUserIdOrderByStartedAtDesc(userIdA: UUID, userIdB: UUID): List<Sleep>
 
+    /** Dev-only E2E reset (DevLoginService); deletes every entry of the given users. */
+    fun deleteByUserIdIn(userIds: Collection<UUID>): Long
+
     /** Inserts the sleep unless the id exists; returns 1 if inserted, 0 otherwise. */
     @Modifying
     @Query(

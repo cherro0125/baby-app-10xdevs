@@ -45,6 +45,8 @@ function RootStack() {
       <Stack.Protected guard={!session}>
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />
       </Stack.Protected>
+      {/* E2E test login (dev builds only); reachable signed in or out */}
+      <Stack.Screen name="dev-login" options={{ headerShown: false }} />
     </Stack>
   );
 }
