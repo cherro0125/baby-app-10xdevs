@@ -143,8 +143,19 @@ export function summarize(results: readonly StepResult[]): string {
   return [line(header), ...rows.map(line), '', verdict].join('\n');
 }
 
-/** Run directories (named by run id, so they sort by time) beyond the newest `keep`. */
-export function runsToPrune(runDirs: readonly string[], keep: number): string[] {
-  const sorted = [...runDirs].filter((d) => d.startsWith('e2e-')).sort();
-  return sorted.slice(0, Math.max(0, sorted.length - keep));
+export interface RunDir {
+  name: string;
+  mtimeMs: number;
+}
+
+/**
+ * Run directories beyond the newest `keep`, oldest first. Ordered by modification time, because run ids
+ * have no year (`e2e-0102-…` sorts before `e2e-1231-…`); the current run is never pruned.
+ */
+export function runsToPrune(runDirs: readonly RunDir[], keep: number, currentRunId: string): string[] {
+  const sorted = runDirs
+    .filter((d) => d.name.startsWith('e2e-') && d.name !== currentRunId)
+    .sort((a, b) => a.mtimeMs - b.mtimeMs || a.name.localeCompare(b.name));
+  // The current run takes one of the `keep` slots
+  return sorted.slice(0, Math.max(0, sorted.length - (keep - 1))).map((d) => d.name);
 }

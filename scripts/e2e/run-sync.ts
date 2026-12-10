@@ -3,6 +3,8 @@
 // Needs Metro (npx expo start --dev-client), the backend in the dev profile, and Maestro + Java 17 via mise.
 // Optional env: E2E_IOS_UDID, E2E_ANDROID_SERIAL, E2E_ANDROID_AVD (default BabyTrack_API_35), and
 // E2E_ANDROID_PIN to unlock a PIN-locked emulator after a cold boot (keep it out of the repo).
+// The local-API guard checks EXPO_PUBLIC_API_URL from the environment or .env.local, while the app uses
+// the URL Metro bundled when it started: start Metro with the same .env.local, and restart it after changing it.
 /// <reference types="node" />
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -96,7 +98,13 @@ function resolveTools(): Tools {
   const javaHome = tryRun('mise', ['where', 'java@temurin-17']);
   if (!maestroDir) throw new PreflightError('Maestro not found: install it with `mise install maestro`');
   if (!javaHome) throw new PreflightError('Java 17 not found: install it with `mise install java@temurin-17`');
-  return { maestro: path.join(maestroDir, 'bin', 'maestro'), javaHome };
+  const maestro = path.join(maestroDir, 'bin', 'maestro');
+  try {
+    fs.accessSync(maestro, fs.constants.X_OK);
+  } catch {
+    throw new PreflightError(`Maestro binary is missing or not executable: ${maestro}`);
+  }
+  return { maestro, javaHome };
 }
 
 /** Returns the host the iOS simulator uses to reach Metro (the Mac's LAN address). */
@@ -201,7 +209,9 @@ function runningEmulators(): string[] {
 }
 
 function keyguardShowing(serial: string): boolean {
-  const windows = tryRun(ADB, ['-s', serial, 'shell', 'dumpsys', 'window']) ?? '';
+  const windows = tryRun(ADB, ['-s', serial, 'shell', 'dumpsys', 'window']);
+  // An unreadable state must not count as "unlocked", or Maestro fails later with a confusing error
+  if (windows === null) throw new PreflightError(`Could not read the lock screen state of ${serial} (adb dumpsys window failed)`);
   return /KeyguardStateMonitor\s+mIsShowing=true/.test(windows);
 }
 
@@ -227,8 +237,13 @@ async function unlockAndroid(serial: string): Promise<void> {
     );
   }
   if (!/^\d{4,16}$/.test(pin)) throw new PreflightError('E2E_ANDROID_PIN must be 4–16 digits');
-  shell('input', 'text', pin);
-  shell('input', 'keyevent', 'KEYCODE_ENTER');
+  try {
+    shell('input', 'text', pin);
+    shell('input', 'keyevent', 'KEYCODE_ENTER');
+  } catch {
+    // Node's error message would contain the full adb command line, PIN included
+    throw new PreflightError(`Could not enter E2E_ANDROID_PIN on ${serial}`);
+  }
   const deadline = Date.now() + 15_000;
   while (keyguardShowing(serial)) {
     if (Date.now() > deadline) throw new PreflightError(`Could not unlock ${serial}: is E2E_ANDROID_PIN correct?`);
@@ -240,14 +255,18 @@ async function prepareAndroid(): Promise<string> {
   let serial = process.env.E2E_ANDROID_SERIAL ?? runningEmulators()[0];
   if (!serial) {
     const avd = process.env.E2E_ANDROID_AVD ?? 'BabyTrack_API_35';
+    if (!fs.existsSync(EMULATOR)) throw new PreflightError(`Android emulator not found at ${EMULATOR}; set ANDROID_HOME`);
     log(`starting Android emulator ${avd} (headless)`);
     const child = spawn(EMULATOR, ['-avd', avd, '-no-snapshot-save', '-no-window', '-no-audio'], {
       detached: true,
       stdio: 'ignore',
     });
+    let spawnError: Error | null = null;
+    child.on('error', (e) => (spawnError = e));
     child.unref();
     const deadline = Date.now() + ANDROID_BOOT_TIMEOUT_MS;
     while (!(serial = runningEmulators()[0])) {
+      if (spawnError) throw new PreflightError(`Could not start emulator ${avd}: ${(spawnError as Error).message}`);
       if (Date.now() > deadline) throw new PreflightError(`Emulator ${avd} did not come up`);
       await sleep(2_000);
     }
@@ -281,11 +300,18 @@ function screenshot(devices: Devices, file: string): void {
   }
 }
 
+/** Maestro's environment: Java 17, no analytics, and no emulator PIN (it has no use for it). */
+function maestroEnv(tools: Tools): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...process.env, JAVA_HOME: tools.javaHome, MAESTRO_CLI_NO_ANALYTICS: '1' };
+  delete env.E2E_ANDROID_PIN;
+  return env;
+}
+
 function runMaestro(tools: Tools, deviceId: string, step: Step): Promise<{ ok: boolean; output: string }> {
   return new Promise((resolve) => {
     const child = spawn(tools.maestro, maestroArgs(deviceId, step), {
       cwd: ROOT,
-      env: { ...process.env, JAVA_HOME: tools.javaHome, MAESTRO_CLI_NO_ANALYTICS: '1' },
+      env: maestroEnv(tools),
     });
     let output = '';
     child.stdout.on('data', (chunk) => (output += chunk));
@@ -294,6 +320,11 @@ function runMaestro(tools: Tools, deviceId: string, step: Step): Promise<{ ok: b
       output += `\n[e2e] step timed out after ${STEP_TIMEOUT_MS / 1000}s`;
       child.kill('SIGKILL');
     }, STEP_TIMEOUT_MS);
+    // Without this, a missing or non-executable binary is an unhandled 'error' event that crashes the run
+    child.on('error', (e) => {
+      clearTimeout(timer);
+      resolve({ ok: false, output: `${output}\n[e2e] could not start maestro: ${e.message}` });
+    });
     child.on('close', (code) => {
       clearTimeout(timer);
       resolve({ ok: code === 0, output });
@@ -346,9 +377,12 @@ async function runSteps(ctx: RunContext, steps: Step[]): Promise<boolean> {
   return true;
 }
 
-function pruneArtifacts(): void {
-  const dirs = fs.readdirSync(ARTIFACTS_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
-  for (const dir of runsToPrune(dirs, KEEP_RUNS)) {
+function pruneArtifacts(currentRunId: string): void {
+  const runs = fs
+    .readdirSync(ARTIFACTS_DIR, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => ({ name: d.name, mtimeMs: fs.statSync(path.join(ARTIFACTS_DIR, d.name)).mtimeMs }));
+  for (const dir of runsToPrune(runs, KEEP_RUNS, currentRunId)) {
     fs.rmSync(path.join(ARTIFACTS_DIR, dir), { recursive: true, force: true });
   }
 }
@@ -394,7 +428,7 @@ async function main(): Promise<number> {
   }
 
   console.log(`\n${summarize(ctx.results)}\nArtifacts: ${path.relative(ROOT, runDir)}`);
-  pruneArtifacts();
+  pruneArtifacts(runId);
   return ctx.results.every((r) => r.status === 'pass') ? 0 : 1;
 }
 

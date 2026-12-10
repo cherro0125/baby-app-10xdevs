@@ -10,6 +10,8 @@ import {
   type Step,
   type StepResult,
 } from '../lib.ts';
+import { ALL_TEST_IDS } from '@/constants/test-ids';
+
 import { SCENARIOS, signInSteps } from '../scenarios.ts';
 
 describe('isLocalApiUrl', () => {
@@ -124,11 +126,17 @@ describe('summarize', () => {
 });
 
 describe('runsToPrune', () => {
-  it('drops the oldest runs beyond the limit and ignores other folders', () => {
-    expect(runsToPrune(['e2e-1208-100000', 'notes', 'e2e-1207-090000', 'e2e-1208-110000'], 2)).toEqual([
-      'e2e-1207-090000',
-    ]);
-    expect(runsToPrune(['e2e-1208-100000'], 10)).toEqual([]);
+  const run = (name: string, mtimeMs: number) => ({ name, mtimeMs });
+
+  it('drops the oldest runs by modification time, keeping the current one and ignoring other folders', () => {
+    const dirs = [run('e2e-1208-100000', 2), run('notes', 0), run('e2e-1207-090000', 1), run('e2e-1208-110000', 3)];
+    expect(runsToPrune(dirs, 2, 'e2e-1208-110000')).toEqual(['e2e-1207-090000']);
+    expect(runsToPrune([run('e2e-1208-100000', 1)], 10, 'e2e-1208-100000')).toEqual([]);
+  });
+
+  it('keeps a January run over older December runs (run ids have no year)', () => {
+    const december = Array.from({ length: 10 }, (_, i) => run(`e2e-1231-0000${i}`, i));
+    expect(runsToPrune([...december, run('e2e-0102-090000', 100)], 10, 'e2e-0102-090000')).toEqual(['e2e-1231-00000']);
   });
 });
 
@@ -149,6 +157,16 @@ describe('scenarios', () => {
     expect(steps[0].env.NOTE).toBe('e2e-1208-100000-feeding');
     expect(steps[2].env.NEW_NOTE).toBe('e2e-1208-100000-feeding-edited');
     expect(steps[5].env).toMatchObject({ NOTE: 'e2e-1208-100000-feeding-edited', TIMEOUT_MS: '20000' });
+  });
+
+  it('uses notes the flows can put into a regex as-is, and screen ids the app renders', () => {
+    for (const scenario of SCENARIOS) {
+      for (const step of scenario.steps(ctx)) {
+        // Flows match `(.*, )?${NOTE}` as a regex: no metacharacters allowed
+        for (const note of [step.env.NOTE, step.env.NEW_NOTE].filter(Boolean)) expect(note).toMatch(/^[a-z0-9-]+$/);
+        if (step.env.SCREEN_ID) expect(ALL_TEST_IDS).toContain(step.env.SCREEN_ID);
+      }
+    }
   });
 
   it('signs in A with a reset on iOS and B on Android, with a url-encoded Metro URL', () => {

@@ -18,8 +18,9 @@ function listFiles(dir: string, ext: RegExp): string[] {
   });
 }
 
-// `id: "feeding-start"`, `id: 'feeding-start'` or `id: feeding-start` in a Maestro selector
-const FLOW_ID = /^\s*-?\s*id:\s*["']?([^"'\s#]+)["']?/gm;
+// `id: "feeding-start"`, `id: 'feeding-start'` or `id: feeding-start` in a Maestro selector, and ids
+// handed to a sub-flow through its env, like `SAVE_ID: feeding-save`
+const FLOW_ID = /^\s*-?\s*(?:id|[A-Z][A-Z_]*_ID):\s*["']?([^"'\s#]+)["']?/gm;
 
 describe('E2E test ids', () => {
   it('are unique', () => {

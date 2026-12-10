@@ -318,6 +318,22 @@ Build the two-device runner with its preflight, guard, device preparation and re
 
 **Implementation Note**: After completing this phase and all automated verification passes, pause here for manual confirmation from the human that the manual testing was successful before proceeding to the next phase.
 
+#### Phase 3 adaptations (found while implementing; Phase 4 and later flows follow them)
+
+- **Note selectors** are `"(.*, )?${NOTE}"`. iOS merges a row's texts into one label (`"22:09, 0 min, <note>"`), and the full-match regex still keeps `NOTE` apart from `NOTE-edited`. Notes therefore stay `[a-z0-9-]` (unit-tested).
+- **Assertions wait for the screen root** (`SCREEN_ID`, e.g. `screen-feeding`) before checking the note, so `assert-gone` can't pass while another screen is shown.
+- **Helper flows:**
+  - `common/dismiss-dialogs.yaml` closes iOS's "open in app?" prompt.
+  - `common/hide-keyboard.yaml` (`SAVE_ID`): on iOS it taps the top edge; on Android it presses Back only when Save is hidden. The Android soft keyboard covers the sheet: app bug BT-70.
+- **`open-app` with `CLEAR=true`** waits up to 120 s for the dev-client "Continue" (required, not optional), then closes the dev menu. A cold Metro or emulator loads slowly.
+- **`add` taps start and stop back to back.** A 0-min entry is valid and saves time. **`edit`** clears the note with `eraseText: 40`, since run notes are under 40 characters.
+- **Run id** is `e2e-MMDD-HHMMSS`, kept short for the 40-character limit. Artifacts are pruned by modification time, and the current run is never pruned.
+- **Runner extras:**
+  - preflight checks that the API host is this Mac's current IPv4 address;
+  - the iOS simulator with the app installed is preferred, since there are two "iPhone 17" sims;
+  - `E2E_ANDROID_SERIAL` selects an emulator;
+  - `E2E_ANDROID_PIN` unlocks a PIN-locked emulator after a cold boot. It comes from the environment only and is never written to the repo or passed to Maestro.
+
 ---
 
 ## Phase 4: All scenarios and workflow
@@ -466,17 +482,17 @@ Add sleep, contraction and offline scenarios, and make the run part of the plann
 
 #### Automated
 
-- [x] 3.1 Jest passes, including the runner unit tests and the drift guard: `npm test`
-- [x] 3.2 Type checking passes: `npx tsc --noEmit`
-- [x] 3.3 Lint passes with no new warnings: `npm run lint`
-- [x] 3.4 The feeding scenario passes end to end: `npm run e2e:sync -- --only feeding`
-- [x] 3.5 The guard refuses a non-local URL before touching any device
+- [x] 3.1 Jest passes, including the runner unit tests and the drift guard: `npm test` — a44cb73
+- [x] 3.2 Type checking passes: `npx tsc --noEmit` — a44cb73
+- [x] 3.3 Lint passes with no new warnings: `npm run lint` — a44cb73
+- [x] 3.4 The feeding scenario passes end to end: `npm run e2e:sync -- --only feeding` — a44cb73
+- [x] 3.5 The guard refuses a non-local URL before touching any device — a44cb73
 
 #### Manual
 
-- [x] 3.6 Screenshots show the feeding on both devices at each check, as E2E A / E2E B
-- [x] 3.7 Stopping the backend mid-run fails at the next check with screenshots and a clear summary
-- [x] 3.8 Starting with both devices shut down works
+- [x] 3.6 Screenshots show the feeding on both devices at each check, as E2E A / E2E B — a44cb73
+- [x] 3.7 Stopping the backend mid-run fails at the next check with screenshots and a clear summary — a44cb73
+- [x] 3.8 Starting with both devices shut down works — a44cb73
 
 ### Phase 4: All scenarios and workflow
 

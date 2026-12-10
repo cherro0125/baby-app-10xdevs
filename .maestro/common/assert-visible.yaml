@@ -1,10 +1,15 @@
 # Opens ROUTE and waits until the exact text NOTE shows up (sync from the partner device).
 # iOS merges a row's texts into one label ("21:58, 0 min, <note>"), hence the (.*, )? prefix.
-# Params: ROUTE, NOTE, TIMEOUT_MS
+# Waits for the screen root (SCREEN_ID) first, so a check can't pass while another screen is shown.
+# Params: ROUTE, SCREEN_ID, NOTE, TIMEOUT_MS
 appId: com.dominik.babytrack
 ---
 - openLink: ${ROUTE}
 - runFlow: dismiss-dialogs.yaml
+- extendedWaitUntil:
+    visible:
+      id: ${SCREEN_ID}
+    timeout: 20000
 - extendedWaitUntil:
     visible: "(.*, )?${NOTE}"
     timeout: ${TIMEOUT_MS}
