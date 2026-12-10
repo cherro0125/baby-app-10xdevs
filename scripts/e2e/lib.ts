@@ -2,6 +2,9 @@
 
 export type Platform = 'ios' | 'android';
 
+/** Something the runner does to a device around a step (not through Maestro). */
+export type DeviceAction = 'airplane-on' | 'airplane-off';
+
 /** One Maestro invocation on one device. */
 export interface Step {
   scenario: string;
@@ -12,6 +15,10 @@ export interface Step {
   env: Record<string, string>;
   /** Assertion steps get screenshots of both devices afterwards */
   check?: boolean;
+  /** Runs on the step's device before the flow */
+  before?: DeviceAction;
+  /** Runs on the step's device after the flow, also when it failed */
+  after?: DeviceAction;
 }
 
 export type StepStatus = 'pass' | 'fail' | 'skip';

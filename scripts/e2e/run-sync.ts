@@ -20,6 +20,7 @@ import {
   parseEnvFile,
   runsToPrune,
   summarize,
+  type DeviceAction,
   type Platform,
   type Step,
   type StepResult,
@@ -307,6 +308,16 @@ function maestroEnv(tools: Tools): NodeJS.ProcessEnv {
   return env;
 }
 
+function setAirplaneMode(serial: string, on: boolean): void {
+  run(ADB, ['-s', serial, 'shell', 'cmd', 'connectivity', 'airplane-mode', on ? 'enable' : 'disable']);
+}
+
+function deviceAction(devices: Devices, device: Platform, action: DeviceAction): void {
+  if (device !== 'android') throw new Error(`${action} is only supported on Android`);
+  log(`${action} on Android`);
+  setAirplaneMode(devices.android, action === 'airplane-on');
+}
+
 function runMaestro(tools: Tools, deviceId: string, step: Step): Promise<{ ok: boolean; output: string }> {
   return new Promise((resolve) => {
     const child = spawn(tools.maestro, maestroArgs(deviceId, step), {
@@ -358,7 +369,20 @@ async function runSteps(ctx: RunContext, steps: Step[]): Promise<boolean> {
     const base = path.join(ctx.runDir, `${index}-${step.scenario}-${step.label.replace(/[^a-zA-Z0-9]+/g, '-')}`);
     log(`${index} ${step.scenario}: ${step.label}`);
     const started = Date.now();
-    const { ok, output } = await runMaestro(ctx.tools, ctx.devices[step.device], step);
+    let result: { ok: boolean; output: string };
+    try {
+      if (step.before) deviceAction(ctx.devices, step.device, step.before);
+      result = await runMaestro(ctx.tools, ctx.devices[step.device], step);
+    } catch (e) {
+      result = { ok: false, output: `[e2e] ${(e as Error).message}` };
+    } finally {
+      // e.g. airplane mode off again, whatever happened in the flow; the screenshot shows the state before it
+      if (step.after) {
+        screenshot(ctx.devices, `${base}-before-${step.after}`);
+        deviceAction(ctx.devices, step.device, step.after);
+      }
+    }
+    const { ok, output } = result;
     const ms = Date.now() - started;
     if (step.check || !ok) screenshot(ctx.devices, base);
     if (ok) {
@@ -409,6 +433,19 @@ async function main(): Promise<number> {
 
   const devices: Devices = { ios: prepareIos(), android: await prepareAndroid() };
   log(`devices: iOS ${devices.ios}, Android ${devices.android}`);
+  // A previous run may have been killed mid-offline-scenario; never leave the emulator offline
+  setAirplaneMode(devices.android, false);
+  const restoreNetwork = () => {
+    try {
+      setAirplaneMode(devices.android, false);
+    } catch {
+      // best effort while exiting
+    }
+  };
+  process.once('SIGINT', () => {
+    restoreNetwork();
+    process.exit(130);
+  });
 
   const runId = makeRunId(new Date());
   const runDir = path.join(ARTIFACTS_DIR, runId);
@@ -420,11 +457,15 @@ async function main(): Promise<number> {
     ios: metroUrlFor('ios', macHost),
     android: metroUrlFor('android', macHost),
   };
-  const signedIn = await runSteps(ctx, signInSteps({ metroUrl }));
-  for (const scenario of scenarios) {
-    const steps = scenario.steps({ runId, syncTimeoutMs: SYNC_TIMEOUT_MS });
-    if (signedIn) await runSteps(ctx, steps);
-    else ctx.results.push(...steps.map((s): StepResult => ({ ...s, status: 'skip', ms: 0 })));
+  try {
+    const signedIn = await runSteps(ctx, signInSteps({ metroUrl }));
+    for (const scenario of scenarios) {
+      const steps = scenario.steps({ runId, syncTimeoutMs: SYNC_TIMEOUT_MS });
+      if (signedIn) await runSteps(ctx, steps);
+      else ctx.results.push(...steps.map((s): StepResult => ({ ...s, status: 'skip', ms: 0 })));
+    }
+  } finally {
+    restoreNetwork();
   }
 
   console.log(`\n${summarize(ctx.results)}\nArtifacts: ${path.relative(ROOT, runDir)}`);

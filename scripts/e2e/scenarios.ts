@@ -14,6 +14,9 @@ export interface Scenario {
 
 const DEVICE_NAME: Record<Platform, string> = { ios: 'iOS', android: 'Android' };
 
+/** Reconnecting after airplane mode and uploading the queued entry takes longer than a normal sync */
+export const OFFLINE_SYNC_TIMEOUT_MS = 30_000;
+
 /** Where an entity's entries are listed: deep link and the screen root's test id. */
 interface EntityScreen {
   route: string;
@@ -75,8 +78,39 @@ function crudScenario(entity: string, screen: EntityScreen, first: Platform): Sc
   };
 }
 
+const FEEDING: EntityScreen = { route: 'babytrack://feeding-log', screenId: 'screen-feeding' };
+const SLEEP: EntityScreen = { route: 'babytrack://sleep-log', screenId: 'screen-sleep' };
+const CONTRACTIONS: EntityScreen = { route: 'babytrack:///', screenId: 'screen-contractions' };
+
+/**
+ * Local-first: Android logs a feeding in airplane mode; once back online it must reach iOS.
+ * The runner turns airplane mode on before the add and off after it, also when the add fails.
+ */
+const offlineScenario: Scenario = {
+  name: 'offline',
+  steps: (ctx) => {
+    const note = `${ctx.runId}-offline`;
+    const slowSync = { ...ctx, syncTimeoutMs: OFFLINE_SYNC_TIMEOUT_MS };
+    return [
+      {
+        ...act('offline', 'android', 'add', 'feeding', { NOTE: note }),
+        label: 'add on Android in airplane mode',
+        before: 'airplane-on',
+        after: 'airplane-off',
+      },
+      visible('offline', 'ios', FEEDING, note, slowSync),
+      act('offline', 'android', 'delete', 'feeding', { NOTE: note }),
+      gone('offline', 'ios', FEEDING, note, ctx),
+    ];
+  },
+};
+
+/** Default run order */
 export const SCENARIOS: readonly Scenario[] = [
-  crudScenario('feeding', { route: 'babytrack://feeding-log', screenId: 'screen-feeding' }, 'ios'),
+  crudScenario('feeding', FEEDING, 'ios'),
+  crudScenario('sleep', SLEEP, 'android'),
+  crudScenario('contraction', CONTRACTIONS, 'ios'),
+  offlineScenario,
 ];
 
 export interface SignInContext {

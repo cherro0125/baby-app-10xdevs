@@ -12,7 +12,7 @@ import {
 } from '../lib.ts';
 import { ALL_TEST_IDS } from '@/constants/test-ids';
 
-import { SCENARIOS, signInSteps } from '../scenarios.ts';
+import { OFFLINE_SYNC_TIMEOUT_MS, SCENARIOS, signInSteps } from '../scenarios.ts';
 
 describe('isLocalApiUrl', () => {
   it.each([
@@ -157,6 +157,38 @@ describe('scenarios', () => {
     expect(steps[0].env.NOTE).toBe('e2e-1208-100000-feeding');
     expect(steps[2].env.NEW_NOTE).toBe('e2e-1208-100000-feeding-edited');
     expect(steps[5].env).toMatchObject({ NOTE: 'e2e-1208-100000-feeding-edited', TIMEOUT_MS: '20000' });
+  });
+
+  it('runs feeding, sleep, contraction and offline by default', () => {
+    expect(SCENARIOS.map((s) => s.name)).toEqual(['feeding', 'sleep', 'contraction', 'offline']);
+  });
+
+  it('sleep starts on Android and contraction on iOS, each on its own screen', () => {
+    const first = (name: string) => SCENARIOS.find((s) => s.name === name)!.steps(ctx);
+    expect(first('sleep').map((s) => [s.device, s.flow])).toEqual([
+      ['android', '.maestro/sleep/add.yaml'],
+      ['ios', '.maestro/common/assert-visible.yaml'],
+      ['ios', '.maestro/sleep/edit.yaml'],
+      ['android', '.maestro/common/assert-visible.yaml'],
+      ['android', '.maestro/sleep/delete.yaml'],
+      ['ios', '.maestro/common/assert-gone.yaml'],
+    ]);
+    expect(first('sleep')[1].env).toMatchObject({ ROUTE: 'babytrack://sleep-log', SCREEN_ID: 'screen-sleep' });
+    expect(first('contraction')[0]).toMatchObject({ device: 'ios', flow: '.maestro/contraction/add.yaml' });
+    expect(first('contraction')[1].env).toMatchObject({ ROUTE: 'babytrack:///', SCREEN_ID: 'screen-contractions' });
+  });
+
+  it('offline: airplane mode around the Android add, then a slower check on iOS', () => {
+    const steps = SCENARIOS.find((s) => s.name === 'offline')!.steps(ctx);
+    expect(steps.map((s) => [s.device, s.flow])).toEqual([
+      ['android', '.maestro/feeding/add.yaml'],
+      ['ios', '.maestro/common/assert-visible.yaml'],
+      ['android', '.maestro/feeding/delete.yaml'],
+      ['ios', '.maestro/common/assert-gone.yaml'],
+    ]);
+    expect(steps[0]).toMatchObject({ before: 'airplane-on', after: 'airplane-off', env: { NOTE: 'e2e-1208-100000-offline' } });
+    expect(steps[1].env.TIMEOUT_MS).toBe(String(OFFLINE_SYNC_TIMEOUT_MS));
+    expect(steps.slice(1).every((s) => !s.before && !s.after)).toBe(true);
   });
 
   it('uses notes the flows can put into a regex as-is, and screen ids the app renders', () => {

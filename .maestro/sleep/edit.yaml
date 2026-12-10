@@ -1,0 +1,32 @@
+# Changes the note of the sleep showing NOTE to NEW_NOTE through the edit sheet.
+# Params: NOTE, NEW_NOTE
+appId: com.dominik.babytrack
+---
+- openLink: babytrack://sleep-log
+- runFlow: ../common/dismiss-dialogs.yaml
+- extendedWaitUntil:
+    visible: "(.*, )?${NOTE}"
+    timeout: 20000
+- tapOn: "(.*, )?${NOTE}"
+# eraseText deletes backwards from the cursor, and a tap in the middle of the field can leave the
+# cursor mid-text: tap near the right edge, past the end of the one-line note
+- tapOn:
+    id: sleep-note-input
+    point: "95%,50%"
+# Run notes are under 40 characters; Android erases one key press at a time
+- eraseText: 40
+- inputText: ${NEW_NOTE}
+- runFlow:
+    file: ../common/hide-keyboard.yaml
+    env:
+      SAVE_ID: sleep-save
+- tapOn:
+    id: sleep-save
+# The note input is gone once the entry is saved, so the check below can only match the list row
+- extendedWaitUntil:
+    notVisible:
+      id: sleep-note-input
+    timeout: 10000
+- extendedWaitUntil:
+    visible: "(.*, )?${NEW_NOTE}"
+    timeout: 10000

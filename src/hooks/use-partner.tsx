@@ -73,7 +73,8 @@ export function PartnerProvider({ children }: { children: React.ReactNode }) {
         setPartner(null);
       }
     } catch (e) {
-      console.error('[usePartner] fetchStatus failed', e);
+      // Usually offline, which is normal for a local-first app: a warning, not a red-screen error in dev
+      console.warn('[usePartner] fetchStatus failed', e);
     } finally {
       if (seq === fetchSeqRef.current) setIsLoading(false);
     }
