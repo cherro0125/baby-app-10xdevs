@@ -498,13 +498,13 @@ Add sleep, contraction and offline scenarios, and make the run part of the plann
 
 #### Automated
 
-- [x] 4.1 Jest passes: `npm test`
-- [x] 4.2 Type checking passes: `npx tsc --noEmit`
-- [x] 4.3 Lint passes with no new warnings: `npm run lint`
-- [x] 4.4 The full run passes twice in a row from a clean start: `npm run e2e:sync`
+- [x] 4.1 Jest passes: `npm test` — 6fa861f
+- [x] 4.2 Type checking passes: `npx tsc --noEmit` — 6fa861f
+- [x] 4.3 Lint passes with no new warnings: `npm run lint` — 6fa861f
+- [x] 4.4 The full run passes twice in a row from a clean start: `npm run e2e:sync` — 6fa861f
 
 #### Manual
 
-- [x] 4.5 Screenshots show the right entry type and note on both devices for each scenario
-- [x] 4.6 Airplane mode is on at the offline add step and off afterwards, also after a failed run
-- [x] 4.7 CLAUDE.md and lessons.md read correctly
+- [x] 4.5 Screenshots show the right entry type and note on both devices for each scenario — 6fa861f
+- [x] 4.6 Airplane mode is on at the offline add step and off afterwards, also after a failed run — 6fa861f
+- [x] 4.7 CLAUDE.md and lessons.md read correctly — 6fa861f
