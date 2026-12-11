@@ -1,7 +1,7 @@
 ---
 change_id: e2e-partner-sync
 title: Two-device E2E tests of partner sync with Maestro
-status: implemented
+status: impl_reviewed
 created: 2026-12-08
 updated: 2026-12-11
 archived_at: null

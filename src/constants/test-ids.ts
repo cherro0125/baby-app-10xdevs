@@ -1,3 +1,5 @@
+import { STRENGTH_LEVELS } from '@/components/contraction-strength';
+import { SLEEP_TYPE_KEYS } from '@/components/sleep-types';
 import type { SleepType } from '@/db/types';
 
 /**
@@ -9,12 +11,12 @@ export const TEST_IDS = {
   screenFeeding: 'screen-feeding',
   screenSleep: 'screen-sleep',
   signInGoogle: 'sign-in-google',
+  devLoginError: 'dev-login-error',
 
   contractionStart: 'contraction-start',
   contractionStop: 'contraction-stop',
   contractionNoteInput: 'contraction-note-input',
   contractionSave: 'contraction-save',
-  contractionRow: 'contraction-row',
   contractionDelete: 'contraction-delete',
   contractionDeleteConfirm: 'contraction-delete-confirm',
 
@@ -22,7 +24,6 @@ export const TEST_IDS = {
   feedingStop: 'feeding-stop',
   feedingNoteInput: 'feeding-note-input',
   feedingSave: 'feeding-save',
-  feedingRow: 'feeding-row',
   feedingDelete: 'feeding-delete',
   feedingDeleteConfirm: 'feeding-delete-confirm',
 
@@ -30,7 +31,6 @@ export const TEST_IDS = {
   sleepStop: 'sleep-stop',
   sleepNoteInput: 'sleep-note-input',
   sleepSave: 'sleep-save',
-  sleepRow: 'sleep-row',
   sleepDelete: 'sleep-delete',
   sleepDeleteConfirm: 'sleep-delete-confirm',
 } as const;
@@ -46,6 +46,6 @@ export function sleepTypeId(type: SleepType): string {
 /** Every identifier the app can render, for the drift guard. */
 export const ALL_TEST_IDS: readonly string[] = [
   ...Object.values(TEST_IDS),
-  ...Array.from({ length: 10 }, (_, i) => contractionStrengthId(i + 1)),
-  ...(['NAP', 'NIGHT', 'OTHER'] as const).map(sleepTypeId),
+  ...STRENGTH_LEVELS.map(contractionStrengthId),
+  ...(Object.keys(SLEEP_TYPE_KEYS) as SleepType[]).map(sleepTypeId),
 ];

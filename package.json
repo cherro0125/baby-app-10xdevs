@@ -2,6 +2,9 @@
   "name": "bootstrap-scaffold",
   "main": "expo-router/entry",
   "version": "1.0.0",
+  "engines": {
+    "node": ">=22.18"
+  },
   "dependencies": {
     "@expo/ui": "~56.0.26",
     "@react-native-google-signin/google-signin": "^16.1.5",

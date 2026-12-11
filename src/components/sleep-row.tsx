@@ -89,7 +89,7 @@ export function SleepRow({ sleep, onDelete, onEdit, currentUserId, partnerLabel 
         </Pressable>
       )}>
       <ThemedView type="backgroundElement" style={styles.row}>
-        <Pressable testID={TEST_IDS.sleepRow} style={styles.rowMain} onPress={() => onEdit(sleep)}>
+        <Pressable style={styles.rowMain} onPress={() => onEdit(sleep)}>
           <ThemedText type="smallBold">
             {formatClockTime(new Date(sleep.startedAt), i18n.language)}
           </ThemedText>

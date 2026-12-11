@@ -84,7 +84,7 @@ export function ContractionRow({ contraction, gapSeconds, onDelete, onEdit, auth
         </Pressable>
       )}>
       <ThemedView type="backgroundElement" style={styles.row}>
-        <Pressable testID={TEST_IDS.contractionRow} style={styles.rowMain} onPress={() => onEdit(contraction)}>
+        <Pressable style={styles.rowMain} onPress={() => onEdit(contraction)}>
           <ThemedText type="smallBold">
             {formatClockTime(new Date(contraction.startedAt), i18n.language)}
           </ThemedText>

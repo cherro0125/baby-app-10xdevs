@@ -6,6 +6,7 @@
 // The local-API guard checks EXPO_PUBLIC_API_URL from the environment or .env.local, while the app uses
 // the URL Metro bundled when it started: start Metro with the same .env.local, and restart it after changing it.
 /// <reference types="node" />
+import type { ChildProcess } from 'node:child_process';
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -318,12 +319,16 @@ function deviceAction(devices: Devices, device: Platform, action: DeviceAction):
   setAirplaneMode(devices.android, action === 'airplane-on');
 }
 
+/** The Maestro process of the step in progress, so a signal handler can stop it. */
+let activeMaestro: ChildProcess | null = null;
+
 function runMaestro(tools: Tools, deviceId: string, step: Step): Promise<{ ok: boolean; output: string }> {
   return new Promise((resolve) => {
     const child = spawn(tools.maestro, maestroArgs(deviceId, step), {
       cwd: ROOT,
       env: maestroEnv(tools),
     });
+    activeMaestro = child;
     let output = '';
     child.stdout.on('data', (chunk) => (output += chunk));
     child.stderr.on('data', (chunk) => (output += chunk));
@@ -334,10 +339,12 @@ function runMaestro(tools: Tools, deviceId: string, step: Step): Promise<{ ok: b
     // Without this, a missing or non-executable binary is an unhandled 'error' event that crashes the run
     child.on('error', (e) => {
       clearTimeout(timer);
+      activeMaestro = null;
       resolve({ ok: false, output: `${output}\n[e2e] could not start maestro: ${e.message}` });
     });
     child.on('close', (code) => {
       clearTimeout(timer);
+      activeMaestro = null;
       resolve({ ok: code === 0, output });
     });
   });
@@ -375,11 +382,15 @@ async function runSteps(ctx: RunContext, steps: Step[]): Promise<boolean> {
       result = await runMaestro(ctx.tools, ctx.devices[step.device], step);
     } catch (e) {
       result = { ok: false, output: `[e2e] ${(e as Error).message}` };
-    } finally {
-      // e.g. airplane mode off again, whatever happened in the flow; the screenshot shows the state before it
-      if (step.after) {
-        screenshot(ctx.devices, `${base}-before-${step.after}`);
+    }
+    // e.g. airplane mode off again, whatever happened in the flow; the screenshot shows the state before it.
+    // A failure here fails the step instead of aborting the run, so its log and the summary are kept.
+    if (step.after) {
+      screenshot(ctx.devices, `${base}-before-${step.after}`);
+      try {
         deviceAction(ctx.devices, step.device, step.after);
+      } catch (e) {
+        result = { ok: false, output: `${result.output}\n[e2e] ${step.after} failed: ${(e as Error).message}` };
       }
     }
     const { ok, output } = result;
@@ -442,10 +453,16 @@ async function main(): Promise<number> {
       // best effort while exiting
     }
   };
-  process.once('SIGINT', () => {
+  // Ctrl+C, a closed terminal or `kill`: stop the running flow and bring the network back before exiting
+  const onSignal = (signal: NodeJS.Signals, code: number) => () => {
+    log(`${signal}, stopping`);
+    activeMaestro?.kill('SIGKILL');
     restoreNetwork();
-    process.exit(130);
-  });
+    process.exit(code);
+  };
+  process.once('SIGINT', onSignal('SIGINT', 130));
+  process.once('SIGTERM', onSignal('SIGTERM', 143));
+  process.once('SIGHUP', onSignal('SIGHUP', 129));
 
   const runId = makeRunId(new Date());
   const runDir = path.join(ARTIFACTS_DIR, runId);

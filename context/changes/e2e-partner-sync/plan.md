@@ -396,6 +396,22 @@ Add sleep, contraction and offline scenarios, and make the run part of the plann
 
 **Implementation Note**: After completing this phase and all automated verification passes, pause here for manual confirmation from the human that the manual testing was successful before proceeding to the next phase.
 
+#### Phase 4 adaptations (found while implementing; later flows follow them)
+
+- **Add and edit wait for the sheet to close** (`notVisible: <entity>-note-input`) before asserting the note, so the check can't match the text still in the input.
+- **Edit taps the note input at `point: "95%,50%"`** before `eraseText`, so the cursor sits at the end of the text on Android.
+- **Contraction add taps Stop a second time** after `waitForAnimationToEnd` if it is still visible: on iOS the first tap with the keyboard open only dismisses it (BT-66).
+- **Delete taps are not row-scoped.** Each flow swipes from the run's note and taps `<entity>-delete`. This relies on one entry per entity at a time, which the dev-login reset and the scenario order guarantee. A scenario that leaves two rows of one entity must scope the tap first. The unused `*-row` ids were removed.
+- **`usePartner` logs a failed status fetch with `console.warn`**, not `console.error`. When offline, the dev build's full-screen red box otherwise covered the app during the offline scenario.
+- **Runner hardening:**
+  - airplane mode is turned off at the start of every run;
+  - SIGINT, SIGTERM and SIGHUP stop the running Maestro and restore the network;
+  - a `before-airplane-off` screenshot is taken;
+  - a failing after-action fails its step instead of aborting the run.
+- **dev-login stays on screen with `dev-login-error`** when sign-in fails, instead of going home.
+- **CLAUDE.md Commands** also list `npm test` and `npx tsc --noEmit`, replacing the stale "no test runner" line.
+- **The runner needs Node ≥ 22.18** (it runs `.ts` directly). This is pinned in `package.json` `engines`.
+
 ---
 
 ## Testing Strategy

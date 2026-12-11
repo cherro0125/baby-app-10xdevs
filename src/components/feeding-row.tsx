@@ -97,7 +97,7 @@ export function FeedingRow({ feeding, onDelete, onEdit, currentUserId, partnerLa
         </Pressable>
       )}>
       <ThemedView type="backgroundElement" style={styles.row}>
-        <Pressable testID={TEST_IDS.feedingRow} style={styles.rowMain} onPress={() => onEdit(feeding)}>
+        <Pressable style={styles.rowMain} onPress={() => onEdit(feeding)}>
           <ThemedText type="smallBold">
             {formatClockTime(new Date(feeding.startedAt), i18n.language)}
           </ThemedText>

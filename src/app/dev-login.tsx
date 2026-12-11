@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useSession } from '@/auth/session-provider';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { TEST_IDS } from '@/constants/test-ids';
 
 function parseAccount(value: string | undefined): 'A' | 'B' | null {
   return value === 'A' || value === 'B' ? value : null;
@@ -13,7 +14,8 @@ function parseAccount(value: string | undefined): 'A' | 'B' | null {
 
 /**
  * E2E test login: `babytrack://dev-login?account=A&reset=true` signs in a dev-only test account
- * (backend dev profile). Release builds and invalid params just go home.
+ * (backend dev profile). Release builds and invalid params just go home. A failed sign-in stays here
+ * with an error, so a flow waiting for the home screen fails instead of continuing on an older session.
  */
 export default function DevLoginScreen() {
   const { t } = useTranslation();
@@ -38,16 +40,22 @@ export default function DevLoginScreen() {
 
   // Navigate only once the new session has rendered, so the (app) guard already lets it through
   useEffect(() => {
-    if (status === 'failed' || (status === 'done' && session)) router.replace('/');
+    if (status === 'done' && session) router.replace('/');
   }, [status, session]);
 
   if (!__DEV__ || !account) return <Redirect href="/" />;
 
   return (
     <ThemedView style={styles.container}>
-      <ThemedText type="small" themeColor="textSecondary">
-        {t('common.loading')}
-      </ThemedText>
+      {status === 'failed' ? (
+        <ThemedText testID={TEST_IDS.devLoginError} type="small" themeColor="danger">
+          {t('signIn.error.generic')}
+        </ThemedText>
+      ) : (
+        <ThemedText type="small" themeColor="textSecondary">
+          {t('common.loading')}
+        </ThemedText>
+      )}
     </ThemedView>
   );
 }
