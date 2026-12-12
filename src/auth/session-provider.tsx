@@ -88,12 +88,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     return () => sub.remove();
   }, []);
 
-  async function signIn(googleIdToken: string): Promise<void> {
-    const response = await fetch(`${BASE_URL}/api/auth/google`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ idToken: googleIdToken }),
-    });
+  async function startSession(response: Response): Promise<void> {
     if (!response.ok) {
       throw new Error(`Sign-in failed: ${response.status}`);
     }
@@ -106,8 +101,28 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setUser(data.user);
   }
 
+  async function signIn(googleIdToken: string): Promise<void> {
+    const response = await fetch(`${BASE_URL}/api/auth/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken: googleIdToken }),
+    });
+    await startSession(response);
+  }
+
+  // E2E test login against the backend's dev profile (`/api/auth/dev-login`); never in release builds.
+  async function devSignIn(account: 'A' | 'B', reset = false): Promise<void> {
+    if (!__DEV__) throw new Error('devSignIn is only available in development builds');
+    const response = await fetch(`${BASE_URL}/api/auth/dev-login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ account, reset }),
+    });
+    await startSession(response);
+  }
+
   return (
-    <AuthContext.Provider value={{ session, user, isLoading, signIn, signOut }}>
+    <AuthContext.Provider value={{ session, user, isLoading, signIn, devSignIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );

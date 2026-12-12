@@ -10,9 +10,12 @@ BabyTrack — a React Native / Expo app for contraction tracking during labor an
 
 ```bash
 npm run lint       # run ESLint via expo lint
+npm test           # Jest (unit tests, locale parity, hardcoded-string and test-id guards)
+npx tsc --noEmit   # type check
+npm run e2e:sync   # two-device partner-sync E2E (see "E2E" below); add `-- --only <scenario>` for one
 ```
 
-No test runner is configured yet. `npm run reset-project` moves starter code to `app-example/` and creates a blank `src/app/` — destructive, confirm before running.
+`npm run reset-project` moves starter code to `app-example/` and creates a blank `src/app/` — destructive, confirm before running.
 
 > **Critical**: Expo v56 changed many APIs. Always check https://docs.expo.dev/versions/v56.0.0/ before writing Expo-specific code.
 
@@ -30,6 +33,37 @@ No test runner is configured yet. `npm run reset-project` moves starter code to 
    ```
 
 The `npm start`, `npm run ios`, `npm run android`, `npm run web` scripts still exist but only work for web; they will not load the native Google Sign-In module.
+
+## E2E (two devices)
+
+`npm run e2e:sync` checks partner sync end to end on two devices at once:
+- the iPhone 17 simulator, signed in as test account **E2E A**;
+- the `BabyTrack_API_35` Android emulator, signed in as test account **E2E B**.
+
+Steps are driven by Maestro flows in `.maestro/`; the runner is `scripts/e2e/run-sync.ts`. Scenarios, in this order:
+- `feeding`, `sleep` and `contraction`: add on one device → visible on the other → edit there → visible back → delete → gone;
+- `offline`: Android logs a feeding in airplane mode, and it must reach iOS after reconnecting.
+
+Use `--only <scenario>` to run one scenario.
+
+**Prerequisites**
+- Metro: `npx expo start --dev-client --lan`.
+- The backend in the dev profile: `cd backend && ./gradlew bootRun --args='--spring.profiles.active=dev'`.
+- The dev client installed on both devices. The runner boots them if they are off: the emulator starts headless.
+- Maestro and Java 17 via mise.
+- `EXPO_PUBLIC_API_URL` in `.env.local` must be this Mac's current LAN IP, and Metro must have been started with that file. Restart Metro after changing it.
+- A PIN-locked emulator needs `E2E_ANDROID_PIN` in the environment after a cold boot. Never commit the PIN.
+
+**What it touches:** only the dev-only test accounts. Sign-in uses `babytrack://dev-login` (backend `dev` profile and `__DEV__` builds only) and resets their data; real accounts are never used. The runner refuses a non-local API URL unless `--allow-non-local` is given.
+
+**Results**
+- A PASS/FAIL/SKIP table; the exit code is non-zero on any failure.
+- Screenshots of both devices after every check, and a Maestro log on failure, in `e2e-artifacts/<run-id>/`. This folder is gitignored and keeps the last 10 runs.
+
+**Adding a screen or entity**
+- Give its controls ids in `src/constants/test-ids.ts`.
+- Add `.maestro/<entity>/{add,edit,delete}.yaml` and a scenario in `scripts/e2e/scenarios.ts`.
+- The Jest drift guard fails if a flow uses an id the app doesn't have.
 
 ## Architecture
 

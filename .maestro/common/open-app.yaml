@@ -1,0 +1,24 @@
+# Opens the dev client on Metro. CLEAR=true wipes app data first (fresh install state).
+# Params: METRO_URL (url-encoded), CLEAR
+appId: com.dominik.babytrack
+---
+- runFlow:
+    when:
+      true: ${CLEAR == 'true'}
+    commands:
+      - clearState
+- openLink: babytrack://expo-development-client/?url=${METRO_URL}
+- runFlow: dismiss-dialogs.yaml
+# After clearState the dev client shows its onboarding once the bundle has loaded, which can take
+# a while on a cold Metro; then it opens the dev menu. Both are English on every device.
+- runFlow:
+    when:
+      true: ${CLEAR == 'true'}
+    commands:
+      - extendedWaitUntil:
+          visible: "Continue"
+          timeout: 120000
+      - tapOn: "Continue"
+      - tapOn:
+          text: "Close"
+          optional: true

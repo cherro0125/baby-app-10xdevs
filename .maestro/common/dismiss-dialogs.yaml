@@ -1,0 +1,10 @@
+# iOS may ask to confirm opening a babytrack:// link ("Otwórz" / "Open"); Android doesn't.
+appId: com.dominik.babytrack
+---
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "(Otwórz|Open)"
+          optional: true

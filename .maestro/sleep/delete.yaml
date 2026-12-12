@@ -1,0 +1,22 @@
+# Deletes the sleep showing NOTE (swipe left, Delete, Confirm).
+# Every row renders a delete action with the same id; a run keeps one sleep at a time,
+# so the swiped row's action is the only one on screen.
+# Params: NOTE
+appId: com.dominik.babytrack
+---
+- openLink: babytrack://sleep-log
+- runFlow: ../common/dismiss-dialogs.yaml
+- extendedWaitUntil:
+    visible: "(.*, )?${NOTE}"
+    timeout: 20000
+- swipe:
+    from:
+      text: "(.*, )?${NOTE}"
+    direction: LEFT
+- tapOn:
+    id: sleep-delete
+- tapOn:
+    id: sleep-delete-confirm
+- extendedWaitUntil:
+    notVisible: "(.*, )?${NOTE}"
+    timeout: 10000

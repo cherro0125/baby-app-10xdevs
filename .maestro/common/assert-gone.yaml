@@ -1,0 +1,14 @@
+# Opens ROUTE and waits until the exact text NOTE is gone (delete synced from the partner device).
+# Waits for the screen root (SCREEN_ID) first, so a check can't pass while another screen is shown.
+# Params: ROUTE, SCREEN_ID, NOTE, TIMEOUT_MS
+appId: com.dominik.babytrack
+---
+- openLink: ${ROUTE}
+- runFlow: dismiss-dialogs.yaml
+- extendedWaitUntil:
+    visible:
+      id: ${SCREEN_ID}
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible: "(.*, )?${NOTE}"
+    timeout: ${TIMEOUT_MS}

@@ -10,6 +10,9 @@ interface FeedingRepository : JpaRepository<Feeding, UUID> {
     fun findTop200ByUserIdOrderByStartedAtDesc(userId: UUID): List<Feeding>
     fun findTop200ByUserIdOrUserIdOrderByStartedAtDesc(userIdA: UUID, userIdB: UUID): List<Feeding>
 
+    /** Dev-only E2E reset (DevLoginService); deletes every entry of the given users. */
+    fun deleteByUserIdIn(userIds: Collection<UUID>): Long
+
     /** Inserts the feeding unless the id exists; returns 1 if inserted, 0 otherwise. */
     @Modifying
     @Query(

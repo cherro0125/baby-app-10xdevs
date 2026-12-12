@@ -1,0 +1,20 @@
+# Gets the keyboard out of the way of the sheet's Save button (SAVE_ID).
+# - iOS: tap the top edge (Maestro's hideKeyboard fails on iOS).
+# - Android: the soft keyboard covers the sheet; Back closes only the keyboard. It runs only when
+#   Save is hidden, because without a keyboard Back would close the sheet.
+# Params: SAVE_ID
+appId: com.dominik.babytrack
+---
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: "50%,6%"
+- runFlow:
+    when:
+      platform: Android
+      notVisible:
+        id: ${SAVE_ID}
+    commands:
+      - pressKey: back

@@ -7,6 +7,7 @@ import { SleepDetailsFields } from '@/components/sleep-details-fields';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { TimeRow } from '@/components/time-row';
+import { TEST_IDS } from '@/constants/test-ids';
 import { Spacing } from '@/constants/theme';
 import type { LocalSleep, SleepType } from '@/db/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -119,7 +120,8 @@ function SleepEditSheetInner({ sleep, onClose, onSave }: InnerProps) {
           <Pressable
             style={[styles.actionButton, { backgroundColor: theme.text }, saving && styles.disabled]}
             onPress={handleSave}
-            disabled={saving}>
+            disabled={saving}
+            testID={TEST_IDS.sleepSave}>
             <ThemedText type="smallBold" style={{ color: theme.background }}>
               {t('common.save')}
             </ThemedText>

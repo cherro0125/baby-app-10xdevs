@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { SleepDetailsFields } from '@/components/sleep-details-fields';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { TEST_IDS } from '@/constants/test-ids';
 import { Spacing } from '@/constants/theme';
 import type { SleepType } from '@/db/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -61,7 +62,8 @@ export function SleepCompletionSheet({ visible, onSave, onCancel }: SleepComplet
             </Pressable>
             <Pressable
               style={[styles.actionButton, { backgroundColor: theme.text }]}
-              onPress={handleSave}>
+              onPress={handleSave}
+              testID={TEST_IDS.sleepSave}>
               <ThemedText type="smallBold" style={{ color: theme.background }}>
                 {t('common.save')}
               </ThemedText>

@@ -6,6 +6,7 @@ import type { TFunction } from 'i18next';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { TEST_IDS } from '@/constants/test-ids';
 import { Spacing } from '@/constants/theme';
 import type { LocalContraction } from '@/db/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -45,6 +46,7 @@ export function ContractionRow({ contraction, gapSeconds, onDelete, onEdit, auth
     return (
       <ThemedView type="backgroundElement" style={styles.row}>
         <Pressable
+          testID={TEST_IDS.contractionDeleteConfirm}
           style={styles.confirmAction}
           disabled={deleting}
           onPress={() => {
@@ -73,6 +75,7 @@ export function ContractionRow({ contraction, gapSeconds, onDelete, onEdit, auth
       ref={swipeableRef}
       renderRightActions={() => (
         <Pressable
+          testID={TEST_IDS.contractionDelete}
           onPress={handleDeletePress}
           style={[styles.deleteAction, { backgroundColor: theme.danger }]}>
           <ThemedText type="smallBold" style={{ color: theme.dangerText }}>

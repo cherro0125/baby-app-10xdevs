@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { MILK_TYPES } from '@/components/milk-types';
 import { ThemedText } from '@/components/themed-text';
+import { TEST_IDS } from '@/constants/test-ids';
 import { Spacing } from '@/constants/theme';
 import type { MilkType } from '@/db/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -64,6 +65,7 @@ export function FeedingDetailsFields({
 
       <TextInput
         style={[styles.input, styles.noteInput, { color: theme.text, backgroundColor: theme.backgroundElement }]}
+        testID={TEST_IDS.feedingNoteInput}
         placeholder={t('common.addNote')}
         placeholderTextColor={theme.textSecondary}
         value={note}

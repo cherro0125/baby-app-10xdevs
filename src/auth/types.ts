@@ -9,5 +9,7 @@ export interface AuthContextValue {
   user: UserDto | null;
   isLoading: boolean;
   signIn: (googleIdToken: string) => Promise<void>;
+  /** E2E test login; dev builds only (throws otherwise). */
+  devSignIn: (account: 'A' | 'B', reset?: boolean) => Promise<void>;
   signOut: () => void;
 }

@@ -13,6 +13,7 @@ import { FiveOneOneBanner } from '@/components/five-one-one-banner';
 import { IncompleteContractionModal } from '@/components/incomplete-contraction-modal';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { TEST_IDS } from '@/constants/test-ids';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import type { LocalContraction } from '@/db/types';
 import { useContractions } from '@/hooks/use-contractions';
@@ -86,7 +87,7 @@ export default function ContractionsScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView testID={TEST_IDS.screenContractions} style={styles.safeArea}>
       <IncompleteContractionModal
         visible={showRecoveryModal}
         onContinue={() => setModalDismissed(true)}

@@ -1,0 +1,10 @@
+# Signs the app into an E2E test account (dev backend + dev build only).
+# Params: ACCOUNT (A|B), RESET (true|false)
+appId: com.dominik.babytrack
+---
+- openLink: babytrack://dev-login?account=${ACCOUNT}&reset=${RESET}
+- runFlow: dismiss-dialogs.yaml
+- extendedWaitUntil:
+    visible:
+      id: screen-contractions
+    timeout: 30000

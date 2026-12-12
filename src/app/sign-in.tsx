@@ -6,6 +6,7 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { useSession } from '@/auth/session-provider';
+import { TEST_IDS } from '@/constants/test-ids';
 import { Spacing } from '@/constants/theme';
 
 export default function SignInScreen() {
@@ -43,6 +44,7 @@ export default function SignInScreen() {
       </ThemedText>
 
       <Pressable
+        testID={TEST_IDS.signInGoogle}
         style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
         onPress={handleSignIn}
         disabled={isSigningIn}>
